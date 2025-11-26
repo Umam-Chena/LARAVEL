@@ -1,0 +1,14 @@
+app = .http - controller
+	.model
+bootstrap = layout
+config = make .env ajaa
+database = 	.migrations - bikin skema database (tabel)
+		.factories - generate isi database 
+		.seeders - bikin data dummy otomatis
+public = diakses publik
+		.css/style.css
+resources = view (page)
+routes = rute folder 
+		.web - rute website
+storage = history
+composer.json = ngelola package
