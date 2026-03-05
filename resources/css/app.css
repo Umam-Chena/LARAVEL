@@ -1,0 +1,9 @@
+@import 'tailwindcss';
+
+@source '../../resources/**/*.{blade.php,js,vue}';
+@source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
+@source '../../storage/framework/views/*.php';
+
+@theme inline {
+    --font-sans: Instrument Sans, ui-sans-serif, system-ui, sans-serif;
+}
