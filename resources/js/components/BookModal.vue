@@ -42,7 +42,7 @@
 <script setup lang="ts">
 import { type Product } from '../store/cartStore'
 
-const props = defineProps<{
+defineProps<{
   book: Product | null;
   isOpen: boolean;
 }>()
