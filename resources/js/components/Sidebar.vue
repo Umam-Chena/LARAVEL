@@ -1,5 +1,5 @@
 <template>
-  <div class="sidebar" :class="{ expanded: isExpanded }" @mouseenter="isExpanded = true" @mouseleave="isExpanded = false">
+  <div class="sidebar" :class="{ expanded: isExpanded }" @mouseenter="setExpanded(true)" @mouseleave="setExpanded(false)">
 
     <!-- Avatar User -->
     <div class="sidebar-avatar">
@@ -10,14 +10,15 @@
 
     <!-- Navigation Menu -->
     <nav class="sidebar-nav">
-      <router-link
+      <Link
         v-for="item in menuItems"
         :key="item.name"
-        :to="item.path"
+        :href="item.path"
         class="nav-item"
+        :class="{ 'router-link-exact-active': $page.url.split('?')[0] === item.path }"
       >
         <span class="nav-label">{{ item.label }}</span>
-      </router-link>
+      </Link>
     </nav>
 
     <!-- Brand Name -->
@@ -30,14 +31,24 @@
 
 <script setup lang="ts">
 import { ref } from 'vue'
+import { Link } from '@inertiajs/vue3'
+
+const emit = defineEmits<{
+  (e: 'expanded', val: boolean): void
+}>()
 
 const isExpanded = ref(false)
+
+function setExpanded(val: boolean) {
+  isExpanded.value = val
+  emit('expanded', val)
+}
 
 const userInitials = ref('T')
 
 const menuItems = [
   { name: 'beranda',  label: 'Beranda',   path: '/'         },
-  { name: 'wishlist', label: 'Wishlist',  path: '/wishlist'  },
+  { name: 'semua buku', label: 'Semua Buku',  path: '/semua-buku'  },
   { name: 'cart',     label: 'Keranjang', path: '/cart'      },
 ]
 </script>
@@ -111,6 +122,10 @@ const menuItems = [
   display: flex;
   flex-direction: column;
   gap: 8px;
+  padding: 0;
+}
+
+.sidebar.expanded .sidebar-nav {
   padding: 0 0 0 16px;
 }
 
@@ -128,42 +143,27 @@ const menuItems = [
 
 .nav-item:hover,
 .nav-item.router-link-exact-active {
-  background: #d4f5f0;
-  color: #1e4fa3;
-  font-weight: 800;
+  background: rgba(255, 255, 255, 0.16);
+  color: #ffffff;
 }
 
-/* Inverted radius trick */
-.nav-item::before,
-.nav-item::after {
-  content: "";
-  position: absolute;
-  right: 0;
-  width: 30px;
-  height: 30px;
-  background: transparent;
-  pointer-events: none;
-  opacity: 0;
-  transition: opacity 0.2s;
+/* Base shape of nav items when collapsed: limit width to make a circle */
+.sidebar:not(.expanded) .nav-item {
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  justify-content: center;
+  border-radius: 50%;
+  margin: 0 auto;
 }
 
-.nav-item::before {
-  top: -30px;
-  border-bottom-right-radius: 30px;
-  box-shadow: 15px 15px 0 15px #d4f5f0;
-}
-
-.nav-item::after {
-  bottom: -30px;
-  border-top-right-radius: 30px;
-  box-shadow: 15px -15px 0 15px #d4f5f0;
-}
-
-.nav-item:hover::before,
-.nav-item.router-link-exact-active::before,
-.nav-item:hover::after,
-.nav-item.router-link-exact-active::after {
-  opacity: 1;
+/* Reset to pill shape when expanded */
+.sidebar.expanded .nav-item {
+  width: 100%;
+  height: auto;
+  padding: 14px 20px;
+  border-radius: 30px 0 0 30px;
+  margin: 0;
 }
 
 .nav-label {

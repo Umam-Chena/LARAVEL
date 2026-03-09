@@ -1,6 +1,6 @@
 <template>
-  <div class="home-page">
-    <Sidebar />
+  <div class="home-page" :class="{ 'sidebar-expanded': isSidebarExpanded }">
+    <Sidebar @expanded="val => isSidebarExpanded = val" />
 
     <!-- ── Search Bar ── -->
     <div class="search-wrapper">
@@ -59,6 +59,7 @@
             v-for="book in flashProducts"
             :key="'flash-' + book.id"
             class="book-card flash-card"
+            @click="openBookModal(book)"
           >
             <div class="flash-badge">FLASH SALE</div>
             <div class="book-cover">
@@ -74,7 +75,7 @@
               <p class="book-name">{{ book.name }}</p>
               <p class="book-price">Rp {{ formatPrice(book.price) }}</p>
             </div>
-            <button class="add-btn" @click="addToCart(book)">Tambah</button>
+            <button class="add-btn" @click.stop="addToCart(book)">Tambah</button>
           </div>
         </div>
       </div>
@@ -99,6 +100,7 @@
           v-for="book in filteredProducts"
           :key="book.id"
           class="book-card"
+          @click="openBookModal(book)"
         >
           <div class="book-cover">
             <img
@@ -113,10 +115,18 @@
             <p class="book-name">{{ book.name }}</p>
             <p class="book-price">Rp {{ formatPrice(book.price) }}</p>
           </div>
-          <button class="add-btn" @click="addToCart(book)">Tambah</button>
+          <button class="add-btn" @click.stop="addToCart(book)">Tambah</button>
         </div>
       </div>
     </div>
+
+    <!-- ── Book Detail Modal ── -->
+    <BookModal
+      :book="selectedBook"
+      :isOpen="isModalOpen"
+      @update:isOpen="isModalOpen = $event"
+      @add-to-cart="addToCart"
+    />
 
   </div>
 </template>
@@ -124,7 +134,10 @@
 <script setup lang="ts">
 import axios from 'axios'
 import { ref, computed, onMounted, onUnmounted } from 'vue'
+import { router } from '@inertiajs/vue3'
 import Sidebar from '../components/Sidebar.vue'
+import BookModal from '../components/BookModal.vue'
+import { addToCart as storeAddToCart, type Product } from '../store/cartStore'
 
 const API_BASE = import.meta.env.VITE_API_URL || 'http://localhost:8000/api'
 
@@ -134,14 +147,6 @@ interface Category {
   name: string;
 }
 
-interface Product {
-  id: number;
-  name: string;
-  price: string | number;
-  image: string | null;
-  category_id: number;
-}
-
 // ── State ──
 const searchQuery      = ref<string>('')
 const selectedCategory = ref<number | null>(null)
@@ -149,6 +154,11 @@ const categories       = ref<Category[]>([])
 const products         = ref<Product[]>([])
 const loading          = ref<boolean>(true)
 const flashProducts    = ref<Product[]>([])
+
+const isSidebarExpanded= ref<boolean>(false)
+
+const selectedBook = ref<Product | null>(null)
+const isModalOpen  = ref<boolean>(false)
 
 let flashEndTime   = Date.now() + 15 * 60 * 1000
 const timerDisplay = ref<string>('')
@@ -206,12 +216,18 @@ function selectCategory(id: number | null) {
 }
 
 function handleSearch() {
-  selectedCategory.value = null
+  if (searchQuery.value.trim()) {
+    router.get('/semua-buku', { search: searchQuery.value })
+  }
 }
 
 function addToCart(book: Product) {
-  // TODO: connect ke cart store / API
-  alert(`"${book.name}" ditambahkan ke keranjang!`)
+  storeAddToCart(book)
+}
+
+function openBookModal(book: Product) {
+  selectedBook.value = book
+  isModalOpen.value = true
 }
 
 function formatPrice(price: string | number) {
@@ -250,6 +266,11 @@ onUnmounted(() => clearInterval(timerInterval!))
   min-height: 100vh;
   padding: 20px 24px 48px 88px;
   color: #1a2744;
+  transition: padding-left 0.32s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.home-page.sidebar-expanded {
+  padding-left: 244px;
 }
 
 /* ── Search Bar ── */
@@ -482,6 +503,7 @@ onUnmounted(() => clearInterval(timerInterval!))
   transition: transform 0.22s, box-shadow 0.22s;
   width: 130px;
   flex-shrink: 0;
+  cursor: pointer;
 }
 
 .book-card:hover {
