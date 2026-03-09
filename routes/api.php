@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Api\PostController;
 use App\Http\Controllers\Api\ProductController;
+use App\Http\Controllers\CategoryController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
@@ -10,6 +11,9 @@ Route::apiResource('posts', PostController::class);
 
 // Products
 Route::apiResource('products', ProductController::class);
+
+// Categories
+Route::apiResource('categories', CategoryController::class);
 
 // User (Sanctum)
 Route::middleware(['auth:sanctum'])->get('/user', function (Request $request) {

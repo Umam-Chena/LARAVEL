@@ -1,7 +1,8 @@
 <script setup lang="ts">
 import { ref } from 'vue';
-import ProductCrud from './components/ProductCrud.vue';
-import ProductList from './components/ProductList.vue';
+//import ProductCrud from './components/ProductCrud.vue';
+//import ProductList from './components/ProductList.vue';
+
 
 // 'list' = halaman daftar produk, 'crud' = halaman CRUD
 const currentPage = ref('list');
