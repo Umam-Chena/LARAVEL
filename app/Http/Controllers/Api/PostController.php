@@ -2,14 +2,11 @@
 
 namespace App\Http\Controllers\Api;
 
-//import Model "Post"
-use App\Models\Post;
-
-use Illuminate\Http\Request;
+// import Model "Post"
 use App\Http\Controllers\Controller;
-
-//import Resource "PostResource"
 use App\Http\Resources\PostResource;
+// import Resource "PostResource"
+use App\Models\Post;
 
 class PostController extends Controller
 {
@@ -20,10 +17,10 @@ class PostController extends Controller
      */
     public function index()
     {
-        //get all posts
+        // get all posts
         $posts = Post::latest()->paginate(5);
 
-        //return collection of posts as a resource
+        // return collection of posts as a resource
         return new PostResource(true, 'List Data Posts', $posts);
     }
 }

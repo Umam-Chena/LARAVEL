@@ -2,12 +2,12 @@ import { createInertiaApp } from '@inertiajs/vue3';
 import { resolvePageComponent } from 'laravel-vite-plugin/inertia-helpers';
 import type { DefineComponent } from 'vue';
 import { createApp, h } from 'vue';
-import App from './App.vue'
+import App from './App.vue';
 import '../css/app.css';
 
 const appName = import.meta.env.VITE_APP_NAME || 'Laravel';
 
-createApp(App).mount('#app')
+createApp(App).mount('#app');
 
 createInertiaApp({
     title: (title) => (title ? `${title} - ${appName}` : appName),
