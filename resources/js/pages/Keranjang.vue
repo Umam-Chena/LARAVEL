@@ -56,7 +56,9 @@
             <span class="summary-total">Rp {{ formatPrice(totalPrice) }}</span>
           </div>
 
-          <button class="btn-primary checkout-btn" @click="handleCheckout">Beli Sekarang</button>
+          <button class="btn-primary checkout-btn" @click="handleCheckout" :disabled="isProcessing">
+            {{ isProcessing ? 'Memproses...' : 'Beli Sekarang' }}
+          </button>
         </div>
       </div>
 
@@ -67,10 +69,12 @@
 <script setup lang="ts">
 import { ref, computed } from 'vue'
 import { Link } from '@inertiajs/vue3'
+import axios from 'axios'
 import Sidebar from '../components/Sidebar.vue'
 import { cartItems, removeFromCart, updateQuantity, clearCart } from '../store/cartStore'
 
 const isSidebarExpanded = ref<boolean>(false)
+const isProcessing = ref<boolean>(false)
 
 const totalItems = computed(() => {
   return cartItems.value.reduce((sum, item) => sum + item.quantity, 0)
@@ -86,10 +90,35 @@ function formatPrice(price: string | number) {
   return Number(price).toLocaleString('id-ID')
 }
 
-function handleCheckout() {
+async function handleCheckout() {
   if (cartItems.value.length === 0) return
-  alert(`Pembelian sebanyak ${totalItems.value} buku dengan total Rp ${formatPrice(totalPrice.value)} berhasil diproses!`)
-  clearCart()
+  
+  isProcessing.value = true
+  
+  try {
+    const payload = {
+      items: cartItems.value.map(item => ({
+        id: item.id,
+        name: item.name,
+        price: item.price,
+        quantity: item.quantity
+      }))
+    }
+    
+    const response = await axios.post('/api/checkout', payload)
+    
+    if (response.data.success && response.data.payment_url) {
+      clearCart()
+      window.location.href = response.data.payment_url
+    } else {
+      alert('Gagal mendapatkan url pembayaran.')
+      isProcessing.value = false
+    }
+  } catch (error) {
+    console.error('Checkout error:', error)
+    alert('Terjadi kesalahan saat memproses pembayaran.')
+    isProcessing.value = false
+  }
 }
 </script>
 
@@ -402,5 +431,12 @@ function handleCheckout() {
 
 .checkout-btn {
   width: 100%;
+}
+
+.checkout-btn:disabled {
+  opacity: 0.7;
+  cursor: not-allowed;
+  transform: none;
+  box-shadow: none;
 }
 </style>
