@@ -178,8 +178,8 @@ async function fetchCategories() {
 async function fetchProducts() {
   loading.value = true
   try {
-    const res = await axios.get(`${API_BASE}/products`)
-    // response: { data: [...], links: {...}, meta: {...} }
+    const res = await axios.get(`${API_BASE}/products?all=true`)
+    // When ?all=true is used, the response structure is just { data: [...] }
     const list = res.data.data
     products.value = list
 

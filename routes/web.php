@@ -14,3 +14,15 @@ Route::get('/semua-buku', function () {
 Route::get('/cart', function () {
     return Inertia::render('Keranjang');
 })->name('cart');
+
+Route::get('/profil', function () {
+    return Inertia::render('Profil');
+})->name('profil');
+
+Route::get('/kelola-produk', function () {
+    return Inertia::render('KelolaProduk');
+})->name('kelola-produk');
+
+Route::get('/kelola-kategori', function () {
+    return Inertia::render('KelolaKategori');
+})->name('kelola-kategori');

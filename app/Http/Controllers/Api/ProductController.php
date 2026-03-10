@@ -12,10 +12,22 @@ use Illuminate\Support\Facades\Storage;
 class ProductController extends Controller
 {
     // INDEX (Menampilkan Semua Data)
-    public function index()
+    public function index(\Illuminate\Http\Request $request)
     {
-        $products = Product::paginate(10);
+        $query = Product::query();
 
+        // Optional: filter by category directly in backend
+        if ($request->has('category_id')) {
+            $query->where('category_id', $request->category_id);
+        }
+
+        // Check if frontend wants all data without pagination
+        if ($request->has('all') && $request->all == 'true') {
+            $products = $query->get();
+            return response()->json(['data' => $products]);
+        }
+
+        $products = $query->paginate(10);
         return new ProductCollection($products);
     }
 

@@ -129,8 +129,8 @@ async function fetchCategories() {
 async function fetchProducts() {
   loading.value = true
   try {
-    const res = await axios.get(`${API_BASE}/products`)
-    products.value = res.data.data
+    const res = await axios.get(`${API_BASE}/products?all=true`)
+    products.value = res.data.data || res.data // Handle variations in structure without pagination
   } catch (e) {
     console.error('Gagal fetch produk', e)
   } finally {

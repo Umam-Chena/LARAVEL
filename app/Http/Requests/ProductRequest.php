@@ -22,6 +22,7 @@ class ProductRequest extends FormRequest
             'description' => 'nullable|string',
             'price' => 'required|numeric',
             'stock' => 'required|integer|min:0',
+            'category_id' => 'nullable|exists:categories,id',
             'image' => $imageRule,
         ];
     }
